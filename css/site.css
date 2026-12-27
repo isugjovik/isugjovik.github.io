@@ -552,8 +552,8 @@ footer::before { content: ""; pointer-events:none; position:absolute; inset:0 0 
 }
 
 
-/* Pearl, lilac and cool blue catch the light across the hero lettering. */
-.hero-iridescence {
+/* Pearl, lilac and cool blue catch the light across highlighted headings. */
+.hero-iridescence, h2 em, .heading-sheen {
   color:#d7c0ff;
   background:linear-gradient(110deg,#bca0f4 5%,#e6d5ff 22%,#efffff 33%,#a5dfef 43%,#c3a3f2 60%,#f6e9ff 78%,#bca0f4 95%);
   background-size:220% 100%;
@@ -586,14 +586,15 @@ footer::before { content: ""; pointer-events:none; position:absolute; inset:0 0 
   .feature-card:active::before { background:linear-gradient(115deg,#f2e5ff,#c29cf5,#b7e9f8); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .hero-iridescence { animation:pearl-sweep 2s ease-in-out .25s infinite alternate both; }
+  .hero-iridescence { animation:pearl-sweep 1s ease-in-out .25s infinite alternate both; }
+  h2 em, .heading-sheen { animation:pearl-sweep 3.5s ease-in-out infinite alternate; }
   @keyframes pearl-sweep { from { background-position:100% 50%; } to { background-position:0% 50%; } }
 }
 @media (prefers-reduced-motion:reduce) {
   .feature-card::before { transition:none; }
 }
 @media (forced-colors:active) {
-  .hero-iridescence { background:none; -webkit-text-fill-color:CanvasText; filter:none; }
+  .hero-iridescence, h2 em, .heading-sheen { background:none; -webkit-text-fill-color:CanvasText; filter:none; }
   .feature-card::before { display:none; }
   .feature-card:focus-within { outline:2px solid Highlight; outline-offset:3px; }
 }
