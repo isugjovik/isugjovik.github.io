@@ -31,9 +31,21 @@ function shuffledHighlights(albums) {
   return reel;
 }
 const featured = shuffledHighlights(albums);
+const highlights = featured.map(album => ({ album, item: album.media[0] }));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const poster = item => item.type === 'video' ? item.poster : item.src;
 const cover = item => item.thumbnail || poster(item);
+function filmPreview(item) {
+  // A small screen at standard density can reuse the journal thumbnail.
+  if (window.innerWidth * window.devicePixelRatio <= 640) return cover(item);
+  return item.preview || poster(item);
+}
+
+// Folder names stay stable when a cover is replaced or the filmstrip is shuffled.
+function albumHash(album) {
+  const path = album.media[0].src;
+  return '#album/' + path.slice('assets/photos/'.length, path.lastIndexOf('/'));
+}
 const number = value => String(value).padStart(2, '0');
 
 function element(tag, className, text) {
@@ -48,6 +60,8 @@ function activateWhatsApp(value) {
   try { url = new URL(value); } catch { return; }
   if (url.origin !== 'https://chat.whatsapp.com' || !/^\/[a-zA-Z0-9]+\/?$/.test(url.pathname)) return;
   const link = byId('whatsapp-channel');
+  link.dataset.goatcounterClick = 'whatsapp';
+  link.dataset.goatcounterTitle = 'WhatsApp';
   link.href = url.href;
   link.removeAttribute('aria-disabled');
   link.querySelector('.invite-status')?.remove();
@@ -55,12 +69,24 @@ function activateWhatsApp(value) {
 activateWhatsApp(document.getElementById('whatsapp-channel').dataset.inviteUrl);
 
 const reel = document.querySelector('.film-reel');
+const hero = reel.closest('.hero');
 const featuredLink = byId('featured-open');
 const playButton = byId('reel-play');
 let featuredIndex = 0;
 let playback = null;
+let resumeAfterViewer = false;
+
+function startHighlights() {
+  if (playback) return;
+  playButton.setAttribute('aria-pressed', 'true');
+  playButton.setAttribute('aria-label', 'Pause highlights');
+  playButton.querySelector('use').setAttribute('href', '#pause');
+  playButton.querySelector('span').textContent = 'Pause';
+  playback = setInterval(() => showFeatured(featuredIndex + 1), 3000);
+}
 
 function stopHighlights() {
+  resumeAfterViewer = false;
   clearInterval(playback);
   playback = null;
   playButton.setAttribute('aria-pressed', 'false');
@@ -102,16 +128,16 @@ function showFeatured(index, announce = true, direction = 1) {
   const photo = byId('album-image');
   featuredLink.querySelector('.frame-out')?.remove();
   const reveal = announce && !reducedMotion.matches ? advanceFilm(photo, direction) : null;
-  reel.parentElement.style.setProperty('--photo-glow', item.glow || '#ad94db');
-  photo.src = poster(item);
+  hero.style.setProperty('--photo-glow', item.glow || '#ad94db');
+  photo.src = filmPreview(item);
   photo.alt = item.alt;
-  featuredLink.href = item.src;
+  featuredLink.href = albumHash(album);
   featuredLink.setAttribute('aria-label', 'Open ' + album.title);
   byId('album-caption').textContent = album.title;
   byId('album-category').textContent = albumMeta(album);
   byId('album-count').textContent = number(featuredIndex + 1) + ' / ' + number(featured.length);
   const following = featured[(featuredIndex + 1) % featured.length].media[0];
-  byId('film-next').src = cover(following);
+  byId('film-next').src = filmPreview(following);
   if (reveal) reveal();
   if (announce && !playback) byId('album-status').textContent = album.title + ', ' + (featuredIndex + 1) + ' of ' + featured.length;
 }
@@ -123,8 +149,7 @@ function stepFeatured(amount) {
 if (featured.length) {
   showFeatured(0, false);
   featuredLink.addEventListener('click', event => {
-    const items = featured.map(album => ({ album, item: album.media[0] }));
-    openViewer(event, items, featuredIndex);
+    openViewer(event);
   });
 }
 if (featured.length > 1) {
@@ -132,14 +157,6 @@ if (featured.length > 1) {
   byId('album-count').hidden = false;
   byId('album-prev').addEventListener('click', () => stepFeatured(-1));
   byId('album-next').addEventListener('click', () => stepFeatured(1));
-  function startHighlights() {
-    if (playback) return;
-    playButton.setAttribute('aria-pressed', 'true');
-    playButton.setAttribute('aria-label', 'Pause highlights');
-    playButton.querySelector('use').setAttribute('href', '#pause');
-    playButton.querySelector('span').textContent = 'Pause';
-    playback = setInterval(() => showFeatured(featuredIndex + 1), 3000);
-  }
   playButton.addEventListener('click', () => {
     if (playback) stopHighlights();
     else startHighlights();
@@ -195,8 +212,12 @@ const yearFilter = byId('year-filter');
 const semesterFilter = byId('semester-filter');
 const grid = byId('journal-grid');
 const viewer = byId('viewer');
+const albumButton = byId('viewer-album');
+let returnHighlight = null;
 let category = '';
-let visibleMedia = [];
+const copyAlbum = byId('copy-album');
+const albumUrl = byId('album-url');
+let copyTimer;
 let viewerIndex = 0;
 let viewerItems = [];
 
@@ -215,16 +236,15 @@ function fitArchivePhoto(image) {
   }, {once:true});
 }
 
-function cardFor(album, startIndex) {
+function cardFor(album) {
   const first = album.media[0];
   const card = element('a', 'entry');
-  card.href = first.src;
+  card.href = albumHash(album);
   card.setAttribute('aria-label', 'Open ' + album.title);
-  card.addEventListener('click', event => openViewer(event, visibleMedia, startIndex));
+  card.addEventListener('click', event => openViewer(event, album));
 
   const frame = element('div', 'entry-image');
   const img = element('img');
-  fitArchivePhoto(img);
   img.src = cover(first);
   img.alt = first.alt;
   img.loading = 'lazy';
@@ -250,10 +270,9 @@ function appendPage(moveFocus = false) {
   const fragment = document.createDocumentFragment();
   const firstNewIndex = shown;
   for (const album of next) {
-    const card = cardFor(album, visibleMedia.length);
+    const card = cardFor(album);
     if (moveFocus) card.classList.add('is-new');
     fragment.append(card);
-    for (const item of album.media) visibleMedia.push({ album, item });
   }
   grid.append(fragment);
   shown += next.length;
@@ -274,7 +293,6 @@ function renderJournal() {
     (!semesterFilter.value || semesterFilter.value === album.semester)
   );
   grid.replaceChildren();
-  visibleMedia = [];
   shown = 0;
   appendPage();
   if (positions.size) {
@@ -354,15 +372,36 @@ function closeViewer() {
     () => sourcePhoto, true);
 }
 
-function openViewer(event, items, index) {
-  if (typeof viewer.showModal !== 'function' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
+function showAlbum(album) {
+  // Shared links can open an album before the async analytics script has loaded.
+  const countOpening = () => window.goatcounter?.count?.({
+    event: true,
+    path: albumHash(album).slice(1),
+    title: album.title
+  });
+  if (window.goatcounter?.count) countOpening();
+  else document.querySelector('script[data-goatcounter]')?.addEventListener('load', countOpening, { once: true });
+  viewerItems = album.media.map(item => ({ album, item }));
+  showMedia(0);
+}
+
+function openViewer(event, album) {
+  if (typeof viewer.showModal !== 'function' || event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return;
+  event?.preventDefault();
+  const wasPlaying = !album && playback !== null;
   stopHighlights();
-  viewerItems = items;
-  sourcePhoto = event.currentTarget.querySelector('img');
+  resumeAfterViewer = wasPlaying;
+  returnHighlight = null;
+  sourcePhoto = event?.currentTarget.querySelector('img') || null;
   closingViewer = false;
+  if (album && event) history.pushState({ journalAlbum: true }, '', albumHash(album));
   movePhoto(sourcePhoto, () => {
-    showMedia(index);
+    if (album) {
+      showAlbum(album);
+    } else {
+      viewerItems = highlights;
+      showMedia(featuredIndex);
+    }
     viewer.showModal();
   }, () => byId('viewer-media').querySelector('img'), false);
 }
@@ -431,17 +470,105 @@ function showMedia(index) {
   byId('viewer-title').textContent = album.title;
   byId('viewer-notes').textContent = album.description;
   byId('viewer-caption').textContent = item.caption || '';
+  resetAlbumLink();
+  if (viewerItems === highlights) {
+    const unit = album.media.some(entry => entry.type === 'video') ? 'items' : 'photos';
+    albumButton.hidden = album.media.length < 2;
+    albumButton.textContent = 'View all ' + album.media.length + ' ' + unit;
+  } else if (returnHighlight !== null) {
+    albumButton.hidden = false;
+    albumButton.textContent = 'Back to highlights';
+  } else {
+    albumButton.hidden = matchingAlbums.length < 2;
+    albumButton.textContent = album === matchingAlbums.at(-1) ? 'First album' : 'Next album';
+  }
   byId('viewer-count').textContent = number(viewerIndex + 1) + ' / ' + number(viewerItems.length);
   byId('viewer-prev').hidden = byId('viewer-next').hidden = viewerItems.length < 2;
   byId('viewer-status').textContent = album.title + '. Item ' + (viewerIndex + 1) + ' of ' + viewerItems.length + '.';
 }
+
+albumButton.addEventListener('click', () => {
+  if (viewerItems === highlights) {
+    returnHighlight = viewerIndex;
+    showAlbum(highlights[viewerIndex].album);
+  } else if (returnHighlight !== null) {
+    viewerItems = highlights;
+    showMedia(returnHighlight);
+    returnHighlight = null;
+  } else {
+    const current = matchingAlbums.indexOf(viewerItems[viewerIndex].album);
+    const next = matchingAlbums[(current + 1) % matchingAlbums.length];
+    history.replaceState(history.state, '', albumHash(next));
+    showAlbum(next);
+  }
+});
+
+function resetAlbumLink() {
+  clearTimeout(copyTimer);
+  albumUrl.hidden = true;
+  copyAlbum.querySelector('use').setAttribute('href', '#copy');
+  copyAlbum.querySelector('span').textContent = 'Copy link';
+  copyAlbum.setAttribute('aria-label', 'Copy album link');
+}
+
+copyAlbum.addEventListener('click', async () => {
+  const album = viewerItems[viewerIndex].album;
+  const url = new URL(albumHash(album), location.href).href;
+  resetAlbumLink();
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    albumUrl.value = url;
+    albumUrl.hidden = false;
+    albumUrl.select();
+    return;
+  }
+  if (!viewer.open || album !== viewerItems[viewerIndex].album) return;
+  copyAlbum.querySelector('use').setAttribute('href', '#check');
+  copyAlbum.querySelector('span').textContent = 'Copied';
+  copyAlbum.setAttribute('aria-label', 'Album link copied');
+  copyTimer = setTimeout(resetAlbumLink, 2000);
+});
+
+function followAlbumLink() {
+  const album = albums.find(item => albumHash(item) === location.hash);
+  if (!album) {
+    if (viewer.open && viewerItems !== highlights && returnHighlight === null) closeViewer();
+    return;
+  }
+  if (!matchingAlbums.includes(album)) {
+    category = '';
+    yearFilter.value = semesterFilter.value = '';
+    renderJournal();
+  }
+  if (viewer.open) {
+    returnHighlight = null;
+    resumeAfterViewer = false;
+    showAlbum(album);
+    return;
+  }
+  byId('Journal').scrollIntoView({behavior: 'instant'});
+  openViewer(null, album);
+}
+window.addEventListener('hashchange', followAlbumLink);
+followAlbumLink();
 
 swipePhotos(byId('viewer-media'), amount => showMedia(viewerIndex + amount));
 byId('viewer-close').addEventListener('click', closeViewer);
 byId('viewer-prev').addEventListener('click', () => showMedia(viewerIndex - 1));
 byId('viewer-next').addEventListener('click', () => showMedia(viewerIndex + 1));
 viewer.addEventListener('cancel', event => { event.preventDefault(); closeViewer(); });
-viewer.addEventListener('close', () => { if (!viewer.open) clearMedia(); });
+viewer.addEventListener('close', () => {
+  if (viewer.open) return;
+  clearMedia();
+  resetAlbumLink();
+  if (viewerItems !== highlights && returnHighlight === null && location.hash === albumHash(viewerItems[viewerIndex].album)) {
+    if (history.state?.journalAlbum) history.back();
+    else history.replaceState(null, '', '#Journal');
+  }
+  if (resumeAfterViewer && !document.hidden) startHighlights();
+  resumeAfterViewer = false;
+});
 viewer.addEventListener('click', event => {
   if (event.target !== viewer) return;
   const bounds = viewer.getBoundingClientRect();
@@ -601,9 +728,14 @@ watchCounts();
 
 for (const button of document.querySelectorAll('[data-copy-email]')) {
   button.hidden = false;
+  const icon = button.querySelector('use');
+  const feedback = byId(button.getAttribute('aria-describedby'));
+  let resetTimer;
   button.addEventListener('click', async () => {
+    clearTimeout(resetTimer);
+    icon.setAttribute('href', '#copy');
+    feedback.textContent = '';
     const address = button.querySelector('.address');
-    const feedback = byId(button.getAttribute('aria-describedby'));
     let copied = false;
     try {
       await navigator.clipboard.writeText(address.textContent);
@@ -617,7 +749,16 @@ for (const button of document.querySelectorAll('[data-copy-email]')) {
       try { copied = document.execCommand('copy'); } catch { /* Keep the address selected. */ }
       if (copied) selection.removeAllRanges();
     }
-    feedback.textContent = copied ? 'Email address copied.' : 'Address selected. Use your device’s Copy command.';
+    if (!copied) {
+      feedback.textContent = 'Address selected. Use your device’s Copy command.';
+      return;
+    }
+    icon.setAttribute('href', '#check');
+    feedback.textContent = 'Copied';
+    resetTimer = setTimeout(() => {
+      icon.setAttribute('href', '#copy');
+      feedback.textContent = '';
+    }, 2000);
   });
 }
 

@@ -1,8 +1,9 @@
-"""Build the ISU journal from image folders. Uses Python's standard library only."""
+"""Build the ISU journal and its display-size images from the original photo folders."""
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 import argparse
 import copy
+import hashlib
 import html
 import http.server
 import json
@@ -11,6 +12,8 @@ import shutil
 import threading
 import time
 import webbrowser
+
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 PHOTO_ROOT = ROOT / "assets/photos"
@@ -27,6 +30,54 @@ def image_files():
     return sorted((p for p in PHOTO_ROOT.rglob("*")
                    if p.is_file() and not p.is_symlink()
                    and p.suffix.lower() in SUPPORTED), key=natural)
+
+def make_previews(albums, source):
+    """Generate only the sizes used by the filmstrip, album cards and activity panels."""
+    output = OUTPUT / "assets/previews"
+    output.mkdir(parents=True, exist_ok=True)
+    used = set()
+    digests = {}
+
+    def preview(src, size):
+        original = ROOT / unquote(src)
+        # Content-addressed URLs refresh when a photo is replaced under the same name.
+        if original not in digests:
+            digests[original] = hashlib.sha256(original.read_bytes()).hexdigest()[:20]
+        target = output / f"{digests[original]}-{size}.webp"
+        if target in used:
+            return target.relative_to(OUTPUT).as_posix()
+        if not target.exists():
+            with Image.open(original) as image:
+                if getattr(image, "is_animated", False):
+                    return src
+                image.draft("RGB", (size, size))
+                ImageOps.exif_transpose(image, in_place=True)
+                image.thumbnail((size, size), Image.Resampling.LANCZOS)
+                if image.mode not in ("RGB", "RGBA"):
+                    image = image.convert("RGBA" if image.has_transparency_data else "RGB")
+                # Save only pixels and the colour profile, without camera or location metadata.
+                temp = target.with_suffix(".tmp")
+                image.save(temp, "WEBP", quality=82, method=4, icc_profile=image.info.get("icc_profile", b""))
+                temp.replace(target)
+        used.add(target)
+        return target.relative_to(OUTPUT).as_posix()
+
+    for album in albums:
+        cover = album["media"][0]
+        cover["thumbnail"] = preview(cover["src"], 640)
+        if album["featured"]:
+            cover["preview"] = preview(cover["src"], 1440)
+
+    def backdrop(match):
+        src = html.unescape(match[1])
+        return 'data-backdrop="' + html.escape(preview(src, 1440), quote=True) + '"'
+
+    source = re.sub(r'data-backdrop="(assets/photos/[^"]+)"', backdrop, source)
+    for stale in output.glob("*.webp"):
+        if stale not in used:
+            stale.unlink()
+    return source
+
 
 def generate():
     files = image_files()
@@ -99,9 +150,10 @@ def generate():
         replacement = quote(alternatives[0].relative_to(ROOT).as_posix(), safe="/") if alternatives else fallback
         return attr + '="' + html.escape(replacement, quote=True) + '"'
     source = re.sub(r'(src|data-backdrop)="([^"]+)"', repair, source)
+    source = make_previews(albums, source)
     for tag, album in zip(("album-image", "film-next"), featured):
         item = album["media"][0]
-        image = html.escape(item["src"], quote=True)
+        image = html.escape(item["preview"], quote=True)
         alt = html.escape(item["alt"], quote=True) if tag == "album-image" else ""
         source = re.sub(r'(<img id="' + tag + r'" src=")[^"]+("[^>]*?alt=")[^"]*',
                         lambda m: m[1] + image + m[2] + alt, source)
@@ -116,7 +168,7 @@ def generate():
     for album in featured:
         media = album["media"][0]
         nojs.append('<figure><img loading="lazy" width="390" height="260" src="' +
-                    html.escape(media["src"], quote=True) + '" alt="' +
+                    html.escape(media["thumbnail"], quote=True) + '" alt="' +
                     html.escape(media["alt"], quote=True) + '"><figcaption>' +
                     html.escape(album["title"]) + " · " + str(album.get("semester", "")) + " " + str(album.get("year", "")) + '</figcaption></figure>')
     source = re.sub(r'<noscript><div class="fallback-photos">.*?</noscript>',

@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
   <meta name="description" content="Meet the International Students’ Union at NTNU Gjøvik. Explore student-hosted dinners, cabin weekends and event photos, and join the community.">
+  <link rel="canonical" href="https://isugjovik.no/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://isugjovik.no/">
+  <meta property="og:title" content="ISU Gj&oslash;vik">
+  <meta property="og:description" content="Join us at NTNU Gj&oslash;vik for cabin weekends, lakeside BBQs and home-cooked dinners. All students are welcome.">
+  <meta property="og:image" content="https://isugjovik.no/assets/brand/isu-cabin.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ISU Gj&oslash;vik students beneath the northern lights on a cabin weekend.">
+  <meta name="twitter:card" content="summary_large_image">
   <title>ISU Gjøvik · International Students’ Union</title>
   <link rel="icon" type="image/webp" href="assets/brand/favicon.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +38,8 @@
     <symbol id="whatsapp" viewBox="0 0 24 24"><path d="M20.9 11.8a8.9 8.9 0 0 1-13.2 7.9L3 21l1.3-4.6A8.9 8.9 0 1 1 20.9 11.8Z"/><path fill="currentColor" stroke="none" d="M8.9 6.7c-.3-.5-.7-.4-1-.4-.5 0-1.5.9-1.5 2.3 0 1.2.7 2.4 2.1 4 1.4 1.6 3.4 3 5.4 3.4 1.6.3 2.7-.8 2.8-2 0-.3 0-.4-.3-.6l-2.1-1c-.2-.1-.4 0-.5.2l-.9 1c-.1.2-.3.2-.5.1a7.6 7.6 0 0 1-3.6-3.1c-.1-.2 0-.4.1-.5l.7-.9c.1-.2.2-.3.1-.6Z"/></symbol>
     <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7.5h4l1.6-2.7h6.8L17 7.5h4v12H3z"/><circle cx="12" cy="13.3" r="3.5"/></symbol>
     <symbol id="mail" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="games" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01m9 0h.01m-4.5 4.5h.01m-4.5 4.5h.01m9 0h.01" stroke-width="3"/></symbol>
     <symbol id="season" viewBox="0 0 24 24"><path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M4 14l4 1-1 4M20 10l-4-1 1-4"/></symbol>
@@ -67,7 +80,7 @@
         <a href="#People">The board</a>
         <a href="#About">About ISU</a>
       </nav>
-      <a class="button header-join magnet" href="#Contact">Join us <svg class="icon" aria-hidden="true"><use href="#arrow-out"/></svg></a>
+      <a class="button header-join magnet" data-goatcounter-click="connect" data-goatcounter-title="Connect" href="#Contact">Connect <svg class="icon" aria-hidden="true"><use href="#arrow-down"/></svg></a>
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
@@ -117,7 +130,7 @@
       <div class="wrap">
         <div class="section-head">
           <div><p class="kicker">Student-led activities</p><h2 id="activities-title">The big <em>moments.</em></h2></div>
-          <a href="https://www.instagram.com/isu_gjovik" class="text-link">See upcoming events <svg class="icon" aria-hidden="true"><use href="#arrow-out"/></svg></a>
+          <a href="https://www.instagram.com/isu_gjovik" class="text-link" data-goatcounter-click="instagram-events" data-goatcounter-title="Upcoming events on Instagram">See upcoming events <svg class="icon" aria-hidden="true"><use href="#arrow-out"/></svg></a>
         </div>
         <div class="bento grid gap-4">
           <article class="feature-card" id="welcome">
@@ -227,19 +240,19 @@
           <h2 id="about-title">By students,<br><em>for students.</em></h2>
           <p>ISU Gjøvik is a volunteer run union for international students at NTNU in Gjøvik. We look out for students’ interests and bring international and local students together.</p>
           <p>Come on your own, bring a friend or help host an international night that shares something from home. Have an idea or any feedback for an event? Write to us!</p>
-          <div class="email-actions"><button type="button" class="contact-email" id="contact-email" data-copy-email hidden aria-label="Copy gjovikisu@gmail.com" aria-describedby="copy-feedback" title="Copy email address"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg> <span class="address">gjovikisu@gmail.com</span></button><noscript><a class="contact-email" href="mailto:gjovikisu@gmail.com">gjovikisu@gmail.com</a></noscript></div>
+          <div class="email-actions"><button type="button" class="contact-email" id="contact-email" data-copy-email hidden aria-label="Copy gjovikisu@gmail.com" aria-describedby="copy-feedback" title="Copy email address"><span class="address">gjovikisu@gmail.com</span><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button><noscript><a class="contact-email" href="mailto:gjovikisu@gmail.com">gjovikisu@gmail.com</a></noscript></div>
           <div class="copy-feedback" id="copy-feedback" role="status"></div>
         </div>
         <div class="channels glass-panel" id="Contact">
           <h2 id="channels-title">Join the <span class="heading-sheen">community.</span></h2>
           <div class="channel-grid">
-            <a class="channel-card instagram" href="https://www.instagram.com/isu_gjovik"><svg class="icon channel-icon" aria-hidden="true"><use href="#instagram"/></svg><strong>Instagram</strong><span>Follow @isu_gjovik for upcoming events and photo highlights.</span><svg class="icon channel-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
+            <a class="channel-card instagram" data-goatcounter-click="instagram" data-goatcounter-title="Instagram" href="https://www.instagram.com/isu_gjovik"><svg class="icon channel-icon" aria-hidden="true"><use href="#instagram"/></svg><strong>Instagram</strong><span>Follow @isu_gjovik for upcoming events and photo highlights.</span><svg class="icon channel-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
             <!-- Add the semester's public WhatsApp URL to data-invite-url when available. -->
             <a class="channel-card whatsapp" id="whatsapp-channel" role="link" aria-disabled="true" data-invite-url=""><svg class="icon channel-icon" aria-hidden="true"><use href="#whatsapp"/></svg><strong>WhatsApp</strong><span class="channel-action">The semester group chat for daily updates.</span><svg class="icon channel-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
-            <a class="channel-card discord" href="https://discord.gg/2swGk9c3Pw"><svg class="icon channel-icon" aria-hidden="true"><use href="#discord"/></svg><strong>Discord</strong><span>Join the official server of the International students.</span><svg class="icon channel-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
+            <a class="channel-card discord" data-goatcounter-click="discord" data-goatcounter-title="Discord invite" href="https://discord.gg/2swGk9c3Pw"><svg class="icon channel-icon" aria-hidden="true"><use href="#discord"/></svg><strong>Discord</strong><span>Join the official server of the International students.</span><svg class="icon channel-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
           </div>
 
-          <p class="member-link">Already on Discord? <a href="https://discord.com/channels/857517190580142120/935523123187560531">Open the channel ↗</a></p>
+          <p class="member-link">Already on Discord? <a href="https://discord.com/channels/857517190580142120/935523123187560531" data-goatcounter-click="discord-channel" data-goatcounter-title="Discord channel">Open the channel ↗</a></p>
         </div>
       </div>
     </section>
@@ -247,17 +260,20 @@
   <footer><div class="wrap footer-inner">
     <a class="footer-brand" href="#Home">ISU Gjøvik</a>
     <span>International Students’ Union · NTNU Gjøvik</span>
-    <div><span class="footer-email-wrap"><button type="button" class="footer-email" id="footer-contact" data-copy-email hidden aria-label="Copy gjovikisu@gmail.com" aria-describedby="footer-copy-feedback" title="Copy email address"><span class="address">gjovikisu@gmail.com</span></button><noscript><a class="footer-email" href="mailto:gjovikisu@gmail.com">gjovikisu@gmail.com</a></noscript><span class="footer-feedback" role="status" id="footer-copy-feedback"></span></span><a href="https://facebook.com/ISUGUC">Facebook ↗</a><a href="#Home">Back to top ↑</a></div>
+    <div><span class="footer-email-wrap"><button type="button" class="footer-email" id="footer-contact" data-copy-email hidden aria-label="Copy gjovikisu@gmail.com" aria-describedby="footer-copy-feedback" title="Copy email address"><span class="address">gjovikisu@gmail.com</span><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button><noscript><a class="footer-email" href="mailto:gjovikisu@gmail.com">gjovikisu@gmail.com</a></noscript><span class="footer-feedback" role="status" id="footer-copy-feedback"></span></span><a href="https://facebook.com/ISUGUC">Facebook ↗</a><a href="#Home">Back to top ↑</a></div>
   </div></footer>
 
   <dialog id="viewer" aria-labelledby="viewer-title">
-    <div class="viewer-toolbar"><span class="micro"><svg class="icon " aria-hidden="true"><use href="#camera"/></svg> Photo journal</span><button class="circle" type="button" id="viewer-close" aria-label="Close journal viewer" autofocus><svg class="icon " aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div class="viewer-toolbar"><span class="micro"><svg class="icon " aria-hidden="true"><use href="#camera"/></svg> Photo journal</span><button class="text-link" type="button" id="copy-album" aria-label="Copy album link"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>Copy link</span></button><button class="circle" type="button" id="viewer-close" aria-label="Close journal viewer" autofocus><svg class="icon " aria-hidden="true"><use href="#close"/></svg></button></div>
+    <input id="album-url" aria-label="Album link" readonly hidden>
     <div class="viewer-media" id="viewer-media"></div>
     <div class="viewer-bottom"><div><p class="viewer-meta micro" id="viewer-meta"></p><h2 id="viewer-title"></h2><p id="viewer-notes"></p><p class="viewer-caption" id="viewer-caption"></p></div>
-      <div class="viewer-controls"><button class="circle" type="button" id="viewer-prev" aria-label="Previous journal item"><svg class="icon reverse" aria-hidden="true"><use href="#arrow-right"/></svg></button><span class="viewer-count" id="viewer-count"></span><button class="circle" type="button" id="viewer-next" aria-label="Next journal item"><svg class="icon " aria-hidden="true"><use href="#arrow-right"/></svg></button></div>
+      <div class="viewer-controls"><button class="text-link" type="button" id="viewer-album" hidden></button><button class="circle" type="button" id="viewer-prev" aria-label="Previous journal item"><svg class="icon reverse" aria-hidden="true"><use href="#arrow-right"/></svg></button><span class="viewer-count" id="viewer-count"></span><button class="circle" type="button" id="viewer-next" aria-label="Next journal item"><svg class="icon " aria-hidden="true"><use href="#arrow-right"/></svg></button></div>
     </div><span class="sr-only" id="viewer-status" role="status"></span>
   </dialog>
 
+<script data-goatcounter="https://isugjovik.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 <script src="js/journal.js"></script>
   <script src="js/site.js"></script>
 </body>
